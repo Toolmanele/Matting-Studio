@@ -2,10 +2,12 @@ import React, { useState } from 'react';
 import LeftSidebar from './components/LeftSidebar';
 import MainStage from './components/MainStage';
 import RightSidebar from './components/RightSidebar';
+import DesktopHeader from './components/DesktopHeader';
 import { ImageItem, ViewMode, ModelType, Point } from './types';
 import { api } from './services/api';
 
 export default function App() {
+  const [appMode, setAppMode] = useState<'web' | 'desktop'>('web');
   const [images, setImages] = useState<ImageItem[]>([]);
   const [selectedImageId, setSelectedImageId] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<ViewMode>('original');
@@ -110,36 +112,43 @@ export default function App() {
   const currentPoints = selectedImageId ? (sam3Points[selectedImageId] || []) : [];
 
   return (
-    <div className="flex h-screen w-full bg-[#141414] text-gray-100 overflow-hidden font-sans">
-      <LeftSidebar 
-        images={images} 
-        selectedImageId={selectedImageId}
-        onSelect={setSelectedImageId}
-        onUpload={handleUploadFiles}
-        setImages={setImages}
-        onRename={handleRenameImage}
-        onProcessSingle={handleProcessSingle}
-      />
-      <MainStage 
-        image={selectedImage}
-        viewMode={viewMode}
-        setViewMode={setViewMode}
-        onUpload={handleUploadFiles}
-        onImageClick={handleImageClick}
-        points={currentPoints}
-        showPoints={selectedModel === 'sam3'}
-      />
-      <RightSidebar 
-        selectedModel={selectedModel}
-        setSelectedModel={setSelectedModel}
-        onProcessAll={handleProcessAll}
-        isProcessing={images.some(img => img.status === 'processing')}
-        idleCount={images.filter(img => img.status === 'idle').length}
-        semanticPrompt={semanticPrompt}
-        setSemanticPrompt={setSemanticPrompt}
-        sam3Mode={sam3Mode}
-        setSam3Mode={setSam3Mode}
-      />
+    <div className="flex flex-col h-screen w-full bg-[#141414] text-gray-100 overflow-hidden font-sans">
+      {appMode === 'desktop' && (
+        <DesktopHeader appMode={appMode} setAppMode={setAppMode} />
+      )}
+      <div className="flex flex-1 overflow-hidden">
+        <LeftSidebar 
+          images={images} 
+          selectedImageId={selectedImageId}
+          onSelect={setSelectedImageId}
+          onUpload={handleUploadFiles}
+          setImages={setImages}
+          onRename={handleRenameImage}
+          onProcessSingle={handleProcessSingle}
+          appMode={appMode}
+          setAppMode={setAppMode}
+        />
+        <MainStage 
+          image={selectedImage}
+          viewMode={viewMode}
+          setViewMode={setViewMode}
+          onUpload={handleUploadFiles}
+          onImageClick={handleImageClick}
+          points={currentPoints}
+          showPoints={selectedModel === 'sam3'}
+        />
+        <RightSidebar 
+          selectedModel={selectedModel}
+          setSelectedModel={setSelectedModel}
+          onProcessAll={handleProcessAll}
+          isProcessing={images.some(img => img.status === 'processing')}
+          idleCount={images.filter(img => img.status === 'idle').length}
+          semanticPrompt={semanticPrompt}
+          setSemanticPrompt={setSemanticPrompt}
+          sam3Mode={sam3Mode}
+          setSam3Mode={setSam3Mode}
+        />
+      </div>
     </div>
   );
 }

@@ -1,5 +1,5 @@
 import React, { useRef, useState, useEffect } from 'react';
-import { Upload, FolderUp, Trash2, Edit2, Sparkles } from 'lucide-react';
+import { Upload, FolderUp, Trash2, Edit2, Sparkles, Monitor, Globe } from 'lucide-react';
 import { ImageItem } from '../types';
 
 interface Props {
@@ -10,9 +10,11 @@ interface Props {
   setImages: React.Dispatch<React.SetStateAction<ImageItem[]>>;
   onRename: (id: string, newName: string) => void;
   onProcessSingle: (id: string) => void;
+  appMode: 'web' | 'desktop';
+  setAppMode: (mode: 'web' | 'desktop') => void;
 }
 
-export default function LeftSidebar({ images, selectedImageId, onSelect, onUpload, setImages, onRename, onProcessSingle }: Props) {
+export default function LeftSidebar({ images, selectedImageId, onSelect, onUpload, setImages, onRename, onProcessSingle, appMode, setAppMode }: Props) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const folderInputRef = useRef<HTMLInputElement>(null);
   const [contextMenu, setContextMenu] = useState<{ x: number, y: number, imageId: string } | null>(null);
@@ -52,21 +54,34 @@ export default function LeftSidebar({ images, selectedImageId, onSelect, onUploa
   return (
     <div className="w-72 flex-shrink-0 border-r border-white/10 bg-[#1a1a1a] flex flex-col">
       {/* Header */}
-      <div className="p-4 border-b border-white/10 flex gap-2">
-        <button 
-          onClick={() => fileInputRef.current?.click()}
-          className="flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-lg border border-white/10 hover:bg-white/5 transition-colors text-sm font-medium"
-        >
-          <Upload size={16} />
-          <span>Image</span>
-        </button>
-        <button 
-          onClick={() => folderInputRef.current?.click()}
-          className="flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-lg border border-white/10 hover:bg-white/5 transition-colors text-sm font-medium"
-        >
-          <FolderUp size={16} />
-          <span>Folder</span>
-        </button>
+      <div className="p-4 border-b border-white/10 flex flex-col gap-3">
+        <div className="flex items-center justify-between">
+          <h2 className="text-sm font-semibold text-gray-200">Images</h2>
+          <button
+            onClick={() => setAppMode(appMode === 'web' ? 'desktop' : 'web')}
+            className="flex items-center gap-1.5 px-2 py-1 rounded-md text-[10px] font-medium text-gray-400 hover:text-white hover:bg-white/10 transition-colors border border-white/5"
+            title={appMode === 'web' ? 'Switch to Desktop Mode' : 'Switch to Web Mode'}
+          >
+            {appMode === 'web' ? <Monitor size={12} /> : <Globe size={12} />}
+            <span>{appMode === 'web' ? 'Desktop App' : 'Web App'}</span>
+          </button>
+        </div>
+        <div className="flex gap-2">
+          <button 
+            onClick={() => fileInputRef.current?.click()}
+            className="flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-lg border border-white/10 hover:bg-white/5 transition-colors text-sm font-medium"
+          >
+            <Upload size={16} />
+            <span>Image</span>
+          </button>
+          <button 
+            onClick={() => folderInputRef.current?.click()}
+            className="flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-lg border border-white/10 hover:bg-white/5 transition-colors text-sm font-medium"
+          >
+            <FolderUp size={16} />
+            <span>Folder</span>
+          </button>
+        </div>
         
         <input 
           type="file" 
